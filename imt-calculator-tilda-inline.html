@@ -1,0 +1,1691 @@
+<!--
+  Калькулятор ИМТ для Тильды — встроенный блок (не попап).
+  Вставьте весь блок в HTML-код блока на странице.
+  Для возврата к попапу: уберите класс imt-modal--inline с #imt-modal и верните вызов openIMTCalculator() на кнопках.
+-->
+<style>
+.imt-modal {
+  --imt-primary: #00B923;
+  --imt-primary-hover: #00B923;
+  --imt-primary-light: rgba(36, 138, 82, 0.08);
+  --imt-primary-lighter: rgba(36, 138, 82, 0.04);
+  --imt-bg: #ffffff;
+  --imt-bg-secondary: #F5F7F6;
+  --imt-bg-card: #FAFBFA;
+  --imt-text: #1A1A1A;
+  --imt-text-secondary: #5C6A66;
+  --imt-text-muted: #8A9691;
+  --imt-border: #E4E8E6;
+  --imt-border-light: #EEF1EF;
+  --imt-error: #E53935;
+  --imt-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.2);
+  --imt-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --imt-shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --imt-radius: 24px;
+  --imt-radius-md: 16px;
+  --imt-radius-sm: 12px;
+  --imt-transition: 0.2s ease;
+  --imt-font: 'TildaSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.imt-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99999;
+  font-family: var(--imt-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  box-sizing: border-box;
+}
+
+.imt-modal *, .imt-modal *::before, .imt-modal *::after {
+  box-sizing: border-box;
+}
+
+.imt-modal.imt-modal--open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Встроенный режим: карточка в потоке страницы */
+.imt-modal.imt-modal--inline {
+  display: block !important;
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  min-height: 0;
+  z-index: 1;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.imt-modal.imt-modal--inline .imt-modal__backdrop {
+  display: none !important;
+}
+
+.imt-modal.imt-modal--inline .imt-modal__close {
+  display: none !important;
+}
+
+.imt-modal.imt-modal--inline .imt-modal__container {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  animation: none;
+  box-shadow: var(--imt-shadow-sm);
+}
+
+.imt-modal__backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(26, 26, 26, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: imtFadeIn 0.25s ease;
+}
+
+@keyframes imtFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes imtSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes imtDropdownOpen {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.imt-modal__container {
+  position: relative;
+  width: calc(100% - 32px);
+  max-width: 420px;
+  max-height: calc(100vh - 48px);
+  background: var(--imt-bg);
+  border-radius: var(--imt-radius);
+  box-shadow: var(--imt-shadow);
+  overflow: hidden;
+  overflow-y: auto;
+  animation: imtSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.imt-modal__container::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.imt-modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--imt-bg-secondary);
+  border-radius: 50%;
+  color: var(--imt-text-secondary);
+  cursor: pointer;
+  transition: all var(--imt-transition);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.imt-modal__close:hover {
+  background: var(--imt-border);
+  color: var(--imt-text);
+}
+
+.imt-modal__close svg {
+  width: 12px;
+  height: 12px;
+}
+
+.imt-step {
+  display: none !important;
+  padding: 32px 28px;
+}
+
+.imt-step--active {
+  display: block !important;
+  animation: imtFadeIn 0.2s ease;
+}
+
+.imt-step__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  min-height: 36px;
+}
+
+.imt-step__nav-left {
+  flex: 1;
+}
+
+.imt-step__nav-center {
+  flex: 1;
+  text-align: center;
+}
+
+.imt-step__nav-right {
+  flex: 1;
+}
+
+.imt-step__counter {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--imt-text-muted);
+}
+
+.imt-step__header {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.imt-step__title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--imt-text);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.imt-step__subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--imt-text-secondary);
+  line-height: 1.3;
+}
+
+.imt-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--imt-text-muted);
+  cursor: pointer;
+  transition: color var(--imt-transition);
+}
+
+.imt-back-btn:hover {
+  color: var(--imt-text);
+}
+
+.imt-back-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.imt-goals {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.imt-goal-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--imt-bg);
+  border: 1.5px solid var(--imt-border);
+  border-radius: var(--imt-radius-md);
+  cursor: pointer;
+  transition: all var(--imt-transition);
+  text-align: left;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.imt-goal-btn:hover {
+  border-color: var(--imt-primary);
+  background: var(--imt-primary-lighter);
+  transform: translateY(-1px);
+  box-shadow: var(--imt-shadow-sm);
+}
+
+.imt-goal-btn__icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--imt-primary-light);
+  border-radius: var(--imt-radius-sm);
+}
+
+.imt-goal-btn__icon svg {
+  width: 24px;
+  height: 24px;
+  color: var(--imt-primary);
+}
+
+.imt-goal-btn__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.imt-goal-btn__text {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--imt-text);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.imt-goal-btn__desc {
+  display: block;
+  font-size: 13px;
+  color: var(--imt-text-muted);
+  line-height: 1.4;
+}
+
+.imt-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow: visible;
+}
+
+.imt-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.imt-form__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--imt-text);
+  letter-spacing: -0.01em;
+}
+
+.imt-form__error {
+  display: none;
+  font-size: 12px;
+  color: var(--imt-error);
+  margin-top: 4px;
+}
+
+.imt-form__error.imt-form__error--visible {
+  display: block;
+}
+
+.imt-input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-family: var(--imt-font);
+  border: 1.5px solid var(--imt-border);
+  border-radius: var(--imt-radius-sm);
+  background: var(--imt-bg);
+  color: var(--imt-text);
+  transition: border-color var(--imt-transition), box-shadow var(--imt-transition);
+  -moz-appearance: textfield;
+}
+
+.imt-input::-webkit-outer-spin-button,
+.imt-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.imt-input:focus {
+  outline: none;
+  border-color: var(--imt-primary);
+  box-shadow: 0 0 0 4px var(--imt-primary-light);
+}
+
+.imt-input.imt-input--error {
+  border-color: var(--imt-error);
+}
+
+.imt-input::placeholder {
+  color: var(--imt-text-muted);
+}
+
+.imt-radio-group {
+  display: flex;
+  gap: 10px;
+}
+
+.imt-radio-group--sex {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.imt-radio-group--error .imt-radio__btn {
+  border-color: var(--imt-error);
+}
+
+.imt-radio {
+  cursor: pointer;
+  display: block;
+}
+
+.imt-radio input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.imt-radio__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+  border: 1.5px solid var(--imt-border);
+  border-radius: var(--imt-radius-sm);
+  background: var(--imt-bg);
+  color: var(--imt-text);
+  transition: all var(--imt-transition);
+  line-height: 1.3;
+}
+
+.imt-radio__btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.imt-radio:hover .imt-radio__btn {
+  border-color: var(--imt-primary);
+  background: var(--imt-primary-lighter);
+}
+
+.imt-radio input:checked + .imt-radio__btn {
+  border-color: var(--imt-primary);
+  background: var(--imt-primary);
+  color: #fff;
+}
+
+.imt-radio input:checked + .imt-radio__btn svg {
+  color: #fff;
+}
+
+.imt-dropdown {
+  position: relative;
+}
+
+.imt-dropdown__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--imt-font);
+  text-align: left;
+  border: 1.5px solid var(--imt-border);
+  border-radius: var(--imt-radius-sm);
+  background: var(--imt-bg);
+  color: var(--imt-text);
+  cursor: pointer;
+  transition: all var(--imt-transition);
+}
+
+.imt-dropdown__trigger:hover {
+  border-color: var(--imt-primary);
+}
+
+.imt-dropdown--open .imt-dropdown__trigger {
+  border-color: var(--imt-primary);
+  box-shadow: 0 0 0 4px var(--imt-primary-light);
+}
+
+.imt-dropdown--error .imt-dropdown__trigger {
+  border-color: var(--imt-error);
+}
+
+.imt-dropdown__trigger-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.imt-dropdown__trigger-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--imt-primary);
+}
+
+.imt-dropdown__trigger-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.imt-dropdown__arrow {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--imt-text-muted);
+  transition: transform var(--imt-transition);
+}
+
+.imt-dropdown--open .imt-dropdown__arrow {
+  transform: rotate(180deg);
+  color: var(--imt-primary);
+}
+
+.imt-form__group {
+  overflow: visible;
+}
+
+.imt-step__content {
+  overflow: visible;
+}
+
+.imt-dropdown__menu {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--imt-bg);
+  border: 1.5px solid var(--imt-border);
+  border-radius: var(--imt-radius-sm);
+  box-shadow: var(--imt-shadow-dropdown);
+  z-index: 100;
+  overflow: visible;
+}
+
+.imt-dropdown--open .imt-dropdown__menu {
+  display: block;
+  animation: imtDropdownOpen 0.2s ease;
+}
+
+.imt-dropdown__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--imt-font);
+  text-align: left;
+  border: none;
+  background: var(--imt-bg);
+  color: var(--imt-text);
+  cursor: pointer;
+  transition: all var(--imt-transition);
+}
+
+.imt-dropdown__option:hover {
+  background: var(--imt-primary-lighter);
+}
+
+.imt-dropdown__option--selected {
+  background: var(--imt-primary-light);
+  color: var(--imt-primary);
+}
+
+.imt-dropdown__option-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--imt-primary);
+}
+
+.imt-dropdown__option-text {
+  flex: 1;
+}
+
+.imt-dropdown__option-check {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--imt-primary);
+  opacity: 0;
+}
+
+.imt-dropdown__option--selected .imt-dropdown__option-check {
+  opacity: 1;
+}
+
+.imt-dropdown input[type="hidden"] {
+  display: none;
+}
+
+.imt-submit-btn {
+  width: 100%;
+  padding: 18px 24px;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--imt-font);
+  color: #fff;
+  background: var(--imt-primary);
+  border: none;
+  border-radius: var(--imt-radius-sm);
+  cursor: pointer;
+  transition: all var(--imt-transition);
+}
+
+.imt-submit-btn:hover {
+  background: var(--imt-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(36, 138, 82, 0.3);
+}
+
+.imt-submit-btn:active {
+  transform: translateY(0);
+}
+
+.imt-submit-btn:disabled {
+  background: var(--imt-border);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.imt-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.imt-result__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--imt-primary-light);
+  color: var(--imt-primary);
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 24px;
+}
+
+.imt-result__badge svg {
+  width: 18px;
+  height: 18px;
+}
+
+.imt-result__image {
+  width: 100%;
+  max-width: 280px;
+  border-radius: var(--imt-radius-md);
+  margin: 4px 0;
+}
+
+.imt-result__text {
+  text-align: center;
+}
+
+.imt-result__heading {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--imt-text);
+  line-height: 1.3;
+}
+
+.imt-result__description {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--imt-text-secondary);
+  line-height: 1.5;
+}
+
+.imt-result__hint {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--imt-text-muted);
+  font-style: italic;
+  text-align: center;
+}
+
+.imt-result__cta-wrapper {
+  width: 100%;
+}
+
+.imt-result__card {
+  width: 100%;
+  padding: 24px 28px;
+  background: var(--imt-bg-card);
+  border: 1px solid var(--imt-border-light);
+  border-radius: var(--imt-radius-md);
+  text-align: center;
+}
+
+.imt-result__item {
+  padding: 8px 0;
+}
+
+.imt-result__divider {
+  height: 1px;
+  background: var(--imt-border);
+  margin: 16px 0;
+}
+
+.imt-result__label {
+  display: block;
+  font-size: 14px;
+  color: var(--imt-text-secondary);
+  margin-bottom: 6px;
+}
+
+.imt-result__value {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--imt-text);
+  letter-spacing: -0.02em;
+}
+
+.imt-result__value--big {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--imt-primary);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.imt-result__unit {
+  display: inline;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--imt-text-muted);
+  margin-left: 6px;
+}
+
+.imt-cta-btn {
+  display: block;
+  width: 100%;
+  padding: 18px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--imt-font);
+  text-align: center;
+  text-decoration: none;
+  color: #fff !important;
+  background: var(--imt-primary);
+  border: none;
+  border-radius: var(--imt-radius-sm);
+  cursor: pointer;
+  transition: all var(--imt-transition);
+}
+
+.imt-cta-btn:hover {
+  background: var(--imt-primary-hover);
+  text-decoration: none;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(36, 138, 82, 0.3);
+}
+
+.imt-cta-btn:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 480px) {
+  .imt-modal__container {
+    width: 100%;
+    max-height: 100%;
+    height: 100%;
+    border-radius: 0;
+    max-width: 100%;
+    overflow-y: auto;
+  }
+
+  .imt-modal.imt-modal--inline .imt-modal__container {
+    height: auto;
+    max-height: none;
+    border-radius: var(--imt-radius);
+    width: 100%;
+  }
+
+  .imt-step {
+    padding: 24px 20px;
+    min-height: 100%;
+    flex-direction: column;
+  }
+
+  .imt-step--active {
+    display: flex !important;
+  }
+
+  .imt-modal.imt-modal--inline .imt-step {
+    min-height: 0;
+  }
+
+  .imt-modal.imt-modal--inline .imt-step--active {
+    display: block !important;
+  }
+
+  .imt-step__header {
+    margin-bottom: 24px;
+  }
+
+  .imt-step__title {
+    font-size: 22px;
+  }
+
+  .imt-step__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .imt-modal.imt-modal--inline .imt-step__content {
+    display: block;
+  }
+
+  .imt-goals {
+    flex: 1;
+  }
+
+  .imt-form {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .imt-result {
+    flex: 1;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0;
+    padding-bottom: 100px;
+    padding-top: 10px;
+  }
+
+  .imt-modal.imt-modal--inline .imt-result {
+    padding-bottom: 0;
+    gap: 28px;
+  }
+
+  .imt-result__badge {
+    padding: 10px 20px;
+    font-size: 15px;
+  }
+
+  .imt-result__badge svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .imt-result__card {
+    margin: auto 0;
+  }
+
+  .imt-result__cta-wrapper {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .imt-modal.imt-modal--inline .imt-result__cta-wrapper {
+    position: static;
+  }
+
+  .imt-result__card {
+    padding: 36px 28px;
+  }
+
+  .imt-result__label {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .imt-result__value {
+    font-size: 24px;
+  }
+
+  .imt-result__value--big {
+    font-size: 60px;
+  }
+
+  .imt-result__unit {
+    font-size: 20px;
+  }
+
+  .imt-result__divider {
+    margin: 28px 0;
+  }
+
+  .imt-result__item {
+    padding: 12px 0;
+  }
+
+  .imt-result__cta-wrapper {
+    width: 100%;
+    margin-top: auto;
+  }
+
+  .imt-result__hint {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  .imt-goal-btn {
+    padding: 16px;
+  }
+
+  .imt-goal-btn__icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .imt-goal-btn__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .imt-goal-btn__text {
+    font-size: 15px;
+  }
+
+  .imt-result__image {
+    max-width: 200px;
+  }
+
+  .imt-result__description {
+    font-size: 12px;
+  }
+
+  .imt-submit-btn,
+  .imt-cta-btn {
+    margin-top: auto;
+  }
+
+  .imt-modal.imt-modal--inline .imt-submit-btn,
+  .imt-modal.imt-modal--inline .imt-cta-btn {
+    margin-top: 8px;
+  }
+}
+
+body.imt-body-locked {
+  overflow: hidden !important;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+}
+</style>
+
+<div id="imt-modal" class="imt-modal imt-modal--inline">
+  <div class="imt-modal__backdrop"></div>
+  <div class="imt-modal__container">
+    <button type="button" class="imt-modal__close" aria-label="Закрыть">
+      <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <div class="imt-step imt-step--active" data-step="1">
+      <div class="imt-step__nav">
+        <div class="imt-step__nav-left"></div>
+        <div class="imt-step__nav-center">
+          <span class="imt-step__counter">Шаг 1 из 3</span>
+        </div>
+        <div class="imt-step__nav-right"></div>
+      </div>
+      <div class="imt-step__header">
+        <h2 class="imt-step__title">Какая у&nbsp;вас цель?</h2>
+        <p class="imt-step__subtitle">Выберите цель, чтобы мы подобрали питание</p>
+      </div>
+      <div class="imt-step__content">
+        <div class="imt-goals">
+          <button type="button" class="imt-goal-btn" data-goal="maintain">
+            <span class="imt-goal-btn__icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.28805 1.58586C8.9213 1.39332 8.46791 1.53454 8.27537 1.90129C8.08283 2.26803 8.22405 2.72142 8.5908 2.91396C9.45139 3.36577 10.0476 3.90177 10.4608 4.53881C10.6872 4.88778 10.8672 5.28032 11.0033 5.72648C8.37666 4.96399 6.32437 5.49102 4.93407 6.93484C3.39784 8.53019 2.86242 11.0609 3.02924 13.4829C3.19697 15.9182 4.08532 18.444 5.64312 20.1123C6.4294 20.9544 7.40072 21.5918 8.54386 21.8608C9.6075 22.1111 10.7695 22.0304 11.9988 21.5652C13.2284 22.0304 14.3906 22.1111 15.4545 21.8608C16.5979 21.5918 17.5694 20.9545 18.3559 20.1124C19.9141 18.444 20.8027 15.9182 20.9705 13.483C21.1373 11.0609 20.6018 8.53014 19.0652 6.93479C17.6034 5.41706 15.41 4.91241 12.5866 5.85387C12.4117 5.07096 12.1327 4.35984 11.7193 3.72251C11.1444 2.83623 10.3385 2.13737 9.28805 1.58586Z" fill="#00B923"></path></svg>
+            </span>
+            <span class="imt-goal-btn__content">
+              <span class="imt-goal-btn__text">Удобно и&nbsp;правильно питаться</span>
+              <span class="imt-goal-btn__desc">Сбалансированная еда без подсчетов и&nbsp;диет под ваш график</span>
+            </span>
+          </button>
+          <button type="button" class="imt-goal-btn" data-goal="lose">
+            <span class="imt-goal-btn__icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M17.25 3C19.3211 3 21 4.67893 21 6.75V17.25C21 19.3211 19.3211 21 17.25 21H6.75C4.67893 21 3 19.3211 3 17.25V6.75C3 4.67893 4.67893 3 6.75 3H17.25ZM12 7C9.99896 7 8.14078 7.6122 6.60254 8.65918C6.26052 8.8921 6.20946 9.36621 6.46777 9.68945L8.53125 12.2686C8.79015 12.592 9.26044 12.6383 9.62012 12.4326C10.3217 12.0315 11.134 11.8018 12 11.8018C12.866 11.8018 13.6783 12.0315 14.3799 12.4326C14.7396 12.6383 15.2098 12.592 15.4688 12.2686L17.5322 9.68945C17.7905 9.36621 17.7395 8.8921 17.3975 8.65918C15.8592 7.6122 14.001 7 12 7Z" fill="#00B923"></path></svg>
+            </span>
+            <span class="imt-goal-btn__content">
+              <span class="imt-goal-btn__text">Похудеть</span>
+              <span class="imt-goal-btn__desc">Дефицит калорий −15% с&nbsp;индивидуальным планом</span>
+            </span>
+          </button>
+          <button type="button" class="imt-goal-btn" data-goal="gain">
+            <span class="imt-goal-btn__icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 2.75C15.7463 2.75 14.669 3.42888 13.9303 4.39093C13.1911 5.35359 12.75 6.64303 12.75 8.00758C12.75 10.4237 14.1789 12.5161 16.25 12.927V20.25C16.25 20.6642 16.5858 21 17 21C17.4142 21 17.75 20.6642 17.75 20.25V12.927C19.8211 12.5161 21.25 10.4237 21.25 8.00758C21.25 6.64303 20.8089 5.35359 20.0697 4.39093C19.331 3.42888 18.2537 2.75 17 2.75Z" fill="#00B923"></path><path d="M4.5 3.75C4.5 3.33579 4.16421 3 3.75 3C3.33579 3 3 3.33579 3 3.75V9C3 10.9528 4.39935 12.5787 6.25 12.9298V20.25C6.25 20.6642 6.58579 21 7 21C7.41421 21 7.75 20.6642 7.75 20.25V12.9298C9.60065 12.5787 11 10.9528 11 9V3.75C11 3.33579 10.6642 3 10.25 3C9.83579 3 9.5 3.33579 9.5 3.75V9C9.5 10.3807 8.38071 11.5 7 11.5C5.61929 11.5 4.5 10.3807 4.5 9V3.75Z" fill="#00B923"></path><path d="M7.75 3.75C7.75 3.33579 7.41421 3 7 3C6.58579 3 6.25 3.33579 6.25 3.75V9.25C6.25 9.66421 6.58579 10 7 10C7.41421 10 7.75 9.66421 7.75 9.25V3.75Z" fill="#00B923"></path></svg>
+            </span>
+            <span class="imt-goal-btn__content">
+              <span class="imt-goal-btn__text">Набрать массу</span>
+              <span class="imt-goal-btn__desc">Профицит калорий +10% с&nbsp;индивидуальным планом</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="imt-step" data-step="2">
+      <div class="imt-step__nav">
+        <div class="imt-step__nav-left">
+          <button type="button" class="imt-back-btn" data-back="1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+            Назад
+          </button>
+        </div>
+        <div class="imt-step__nav-center">
+          <span class="imt-step__counter">Шаг 2 из 3</span>
+        </div>
+        <div class="imt-step__nav-right"></div>
+      </div>
+      <div class="imt-step__header">
+        <h2 class="imt-step__title">Расскажите о&nbsp;себе</h2>
+        <p class="imt-step__subtitle">Эти данные нужны для точного расчета</p>
+      </div>
+      <div class="imt-step__content">
+        <form class="imt-form" id="imt-form">
+          <div class="imt-form__group">
+            <label class="imt-form__label">Пол</label>
+            <div class="imt-radio-group imt-radio-group--sex" id="imt-sex-group">
+              <label class="imt-radio">
+                <input type="radio" name="sex" value="male" checked>
+                <span class="imt-radio__btn">Мужчина</span>
+              </label>
+              <label class="imt-radio">
+                <input type="radio" name="sex" value="female">
+                <span class="imt-radio__btn">Женщина</span>
+              </label>
+            </div>
+            <span class="imt-form__error" data-error="sex"></span>
+          </div>
+
+          <div class="imt-form__group">
+            <label class="imt-form__label" for="imt-height">Рост, см</label>
+            <input
+              type="number"
+              id="imt-height"
+              name="height"
+              class="imt-input"
+              placeholder="170"
+              min="130"
+              max="230"
+              step="1"
+              inputmode="numeric"
+              tabindex="1"
+              required
+            >
+            <span class="imt-form__error" data-error="height"></span>
+          </div>
+
+          <div class="imt-form__group">
+            <label class="imt-form__label" for="imt-weight">Вес, кг</label>
+            <input
+              type="number"
+              id="imt-weight"
+              name="weight"
+              class="imt-input"
+              placeholder="70"
+              min="35"
+              max="250"
+              step="1"
+              inputmode="numeric"
+              tabindex="2"
+              required
+            >
+            <span class="imt-form__error" data-error="weight"></span>
+          </div>
+
+          <div class="imt-form__group">
+            <label class="imt-form__label">Уровень активности</label>
+            <div class="imt-dropdown" id="imt-activity-dropdown">
+              <input type="hidden" name="activity" id="imt-activity" value="low">
+              <button type="button" class="imt-dropdown__trigger" tabindex="3">
+                <span class="imt-dropdown__trigger-content">
+                  <span class="imt-dropdown__trigger-text">Не занимаюсь спортом</span>
+                </span>
+                <svg class="imt-dropdown__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </button>
+              <div class="imt-dropdown__menu">
+                <button type="button" class="imt-dropdown__option imt-dropdown__option--selected" data-value="low">
+                  <span class="imt-dropdown__option-text">Не занимаюсь спортом</span>
+                  <svg class="imt-dropdown__option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6L9 17L4 12"/>
+                  </svg>
+                </button>
+                <button type="button" class="imt-dropdown__option" data-value="medium">
+                  <span class="imt-dropdown__option-text">Тренировки 2–3 раза в неделю</span>
+                  <svg class="imt-dropdown__option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6L9 17L4 12"/>
+                  </svg>
+                </button>
+                <button type="button" class="imt-dropdown__option" data-value="high">
+                  <span class="imt-dropdown__option-text">Активные тренировки 4+ раз</span>
+                  <svg class="imt-dropdown__option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6L9 17L4 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <span class="imt-form__error" data-error="activity"></span>
+          </div>
+
+          <button type="submit" class="imt-submit-btn" tabindex="4">Рассчитать</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="imt-step" data-step="3">
+      <div class="imt-step__nav">
+        <div class="imt-step__nav-left">
+          <button type="button" class="imt-back-btn" data-back="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+            Назад
+          </button>
+        </div>
+        <div class="imt-step__nav-center">
+          <span class="imt-step__counter">Шаг 3 из 3</span>
+        </div>
+        <div class="imt-step__nav-right"></div>
+      </div>
+      <div class="imt-step__content">
+        <div class="imt-result">
+          <div class="imt-result__badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Тест пройден
+          </div>
+
+          <div class="imt-result__card">
+            <div class="imt-result__item">
+              <span class="imt-result__label">На основе ответов вам нужно:</span>
+              <span class="imt-result__value"><span id="imt-calc-kcal">0</span> калорий в день</span>
+            </div>
+            <div class="imt-result__divider"></div>
+            <div class="imt-result__item">
+              <span class="imt-result__label">Мы подобрали линейку:</span>
+              <span class="imt-result__value imt-result__value--big"><span id="imt-plan-kcal">0</span><span class="imt-result__unit">ккал</span></span>
+            </div>
+          </div>
+
+          <div class="imt-result__cta-wrapper">
+            <p class="imt-result__hint">Можно начать с тестового заказа на 2 дня</p>
+            <a href="#" id="imt-cta-btn" class="imt-cta-btn">Выбрать меню</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var YM_COUNTER_ID = 33171113;
+  var PLANS = [750, 1000, 1250, 1500, 1750, 2000, 2500];
+  var ACTIVITY_MAP = { low: 1.2, medium: 1.375, high: 1.55 };
+  var GOAL_MAP = { maintain: 1.0, lose: 0.85, gain: 1.10 };
+  var CTA_URL_DESKTOP = 'https://growfood.pro/?cmz=zZvw';
+  var CTA_URL_MOBILE = 'https://growfood.pro/new-order-tariff/personal?cmz=zZvw';
+  var VALIDATION = {
+    height: { min: 130, max: 230 },
+    weight: { min: 35, max: 250 }
+  };
+
+  var state = {
+    goal: null,
+    sex: 'male',
+    height: null,
+    weight: null,
+    activity: 'low',
+    calcKcal: null,
+    planKcal: null
+  };
+
+  var scrollPosition = 0;
+  var isInline = false;
+
+  var modal, backdrop, closeBtn, steps, form;
+  var goalBtns, backBtns, ctaBtn;
+  var calcKcalEl, planKcalEl;
+  var sexGroup, activityDropdown, activityInput;
+
+  function init() {
+    modal = document.getElementById('imt-modal');
+    if (!modal) return;
+
+    isInline = modal.classList.contains('imt-modal--inline');
+
+    backdrop = modal.querySelector('.imt-modal__backdrop');
+    closeBtn = modal.querySelector('.imt-modal__close');
+    steps = modal.querySelectorAll('.imt-step');
+    form = document.getElementById('imt-form');
+    goalBtns = modal.querySelectorAll('.imt-goal-btn');
+    backBtns = modal.querySelectorAll('.imt-back-btn');
+    ctaBtn = document.getElementById('imt-cta-btn');
+    calcKcalEl = document.getElementById('imt-calc-kcal');
+    planKcalEl = document.getElementById('imt-plan-kcal');
+    sexGroup = document.getElementById('imt-sex-group');
+    activityDropdown = document.getElementById('imt-activity-dropdown');
+    activityInput = document.getElementById('imt-activity');
+
+    bindEvents();
+    initDropdown();
+  }
+
+  function initDropdown() {
+    if (!activityDropdown) return;
+
+    var trigger = activityDropdown.querySelector('.imt-dropdown__trigger');
+    var options = activityDropdown.querySelectorAll('.imt-dropdown__option');
+
+    trigger.addEventListener('click', function(e) {
+      e.preventDefault();
+      activityDropdown.classList.toggle('imt-dropdown--open');
+    });
+
+    options.forEach(function(option) {
+      option.addEventListener('click', function(e) {
+        e.preventDefault();
+        selectDropdownOption(this);
+      });
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!activityDropdown.contains(e.target)) {
+        activityDropdown.classList.remove('imt-dropdown--open');
+      }
+    });
+  }
+
+  function selectDropdownOption(option) {
+    var value = option.dataset.value;
+    var text = option.querySelector('.imt-dropdown__option-text').textContent;
+
+    activityInput.value = value;
+    state.activity = value;
+
+    var triggerText = activityDropdown.querySelector('.imt-dropdown__trigger-text');
+    triggerText.textContent = text;
+
+    var allOptions = activityDropdown.querySelectorAll('.imt-dropdown__option');
+    allOptions.forEach(function(opt) {
+      opt.classList.remove('imt-dropdown__option--selected');
+    });
+    option.classList.add('imt-dropdown__option--selected');
+
+    activityDropdown.classList.remove('imt-dropdown--open');
+    activityDropdown.classList.remove('imt-dropdown--error');
+    var errorEl = modal.querySelector('[data-error="activity"]');
+    if (errorEl) {
+      errorEl.classList.remove('imt-form__error--visible');
+    }
+  }
+
+  function bindEvents() {
+    if (!isInline) {
+      if (closeBtn) closeBtn.addEventListener('click', closeIMTCalculator);
+      if (backdrop) backdrop.addEventListener('click', closeIMTCalculator);
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('imt-modal--open')) {
+          closeIMTCalculator();
+        }
+      });
+    }
+
+    goalBtns.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        state.goal = this.dataset.goal;
+
+        if (typeof ym !== 'undefined') {
+          ym(YM_COUNTER_ID, 'reachGoal', 'foods1-shag1');
+        }
+
+        trackEvent('imt_step1_complete', { goal: state.goal });
+        showStep(2);
+      });
+      btn.addEventListener('touchend', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        state.goal = this.dataset.goal;
+
+        if (typeof ym !== 'undefined') {
+          ym(YM_COUNTER_ID, 'reachGoal', 'foods1-shag1');
+        }
+
+        trackEvent('imt_step1_complete', { goal: state.goal });
+        showStep(2);
+      });
+    });
+
+    backBtns.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        showStep(parseInt(this.dataset.back, 10));
+      });
+      btn.addEventListener('touchend', function(e) {
+        e.preventDefault();
+        showStep(parseInt(this.dataset.back, 10));
+      });
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      handleFormSubmit();
+    });
+
+    var inputs = form.querySelectorAll('.imt-input');
+    inputs.forEach(function(input) {
+      input.addEventListener('blur', function() {
+        validateField(this);
+      });
+      input.addEventListener('input', function() {
+        clearFieldError(this);
+      });
+    });
+
+    var weightInput = document.getElementById('imt-weight');
+    weightInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        var trigger = activityDropdown.querySelector('.imt-dropdown__trigger');
+        trigger.focus();
+        activityDropdown.classList.add('imt-dropdown--open');
+      }
+    });
+
+    var sexRadios = form.querySelectorAll('input[name="sex"]');
+    sexRadios.forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        clearRadioGroupError('sex');
+      });
+    });
+
+    ctaBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+
+      if (typeof ym !== 'undefined') {
+        ym(YM_COUNTER_ID, 'reachGoal', 'foods1-shag3');
+      }
+
+      trackEvent('imt_cta_click', {
+        calc_kcal: state.calcKcal,
+        plan_kcal: state.planKcal
+      });
+
+      var isMobile = window.innerWidth <= 768;
+      var url = isMobile ? CTA_URL_MOBILE : CTA_URL_DESKTOP;
+
+      if (!isInline) {
+        closeIMTCalculator();
+      }
+
+      var delay = isInline ? 0 : 100;
+      setTimeout(function() {
+        window.open(url, '_blank');
+      }, delay);
+    });
+  }
+
+  function openIMTCalculator() {
+    if (isInline) {
+      resetCalculator();
+      showStep(1);
+      trackEvent('imt_open');
+      return;
+    }
+
+    scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
+
+    document.body.classList.add('imt-body-locked');
+    document.body.style.top = -scrollPosition + 'px';
+
+    modal.classList.add('imt-modal--open');
+
+    resetCalculator();
+    showStep(1);
+
+    trackEvent('imt_open');
+  }
+
+  function closeIMTCalculator() {
+    if (isInline) return;
+
+    modal.classList.remove('imt-modal--open');
+
+    document.body.classList.remove('imt-body-locked');
+    document.body.style.top = '';
+
+    window.scrollTo(0, scrollPosition);
+  }
+
+  function resetCalculator() {
+    state = {
+      goal: null,
+      sex: 'male',
+      height: null,
+      weight: null,
+      activity: 'low',
+      calcKcal: null,
+      planKcal: null
+    };
+
+    form.reset();
+
+    var maleRadio = form.querySelector('input[name="sex"][value="male"]');
+    if (maleRadio) maleRadio.checked = true;
+
+    if (activityDropdown) {
+      activityInput.value = 'low';
+      var firstOption = activityDropdown.querySelector('.imt-dropdown__option[data-value="low"]');
+      if (firstOption) {
+        selectDropdownOption(firstOption);
+      }
+    }
+
+    clearAllErrors();
+  }
+
+  function showStep(stepNum) {
+    steps.forEach(function(step) {
+      step.classList.remove('imt-step--active');
+      if (parseInt(step.dataset.step, 10) === stepNum) {
+        step.classList.add('imt-step--active');
+      }
+    });
+
+    if (activityDropdown) {
+      activityDropdown.classList.remove('imt-dropdown--open');
+    }
+
+    var container = modal.querySelector('.imt-modal__container');
+    if (container) container.scrollTop = 0;
+
+    if (isInline && typeof stepNum === 'number') {
+      try {
+        modal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {}
+    }
+  }
+
+  function handleFormSubmit() {
+    var formData = new FormData(form);
+
+    state.sex = formData.get('sex');
+    state.height = parseInt(formData.get('height'), 10);
+    state.weight = parseInt(formData.get('weight'), 10);
+    state.activity = formData.get('activity');
+
+    var isValid = validateAllFields();
+
+    if (!isValid) {
+      var firstError = modal.querySelector('.imt-form__error--visible');
+      if (firstError) {
+        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    if (typeof ym !== 'undefined') {
+      ym(YM_COUNTER_ID, 'reachGoal', 'foods1-shag2');
+    }
+
+    trackEvent('imt_step2_complete', {
+      sex: state.sex,
+      height: state.height,
+      weight: state.weight,
+      activity: state.activity
+    });
+
+    var result = calculatePlan(state);
+    state.calcKcal = result.target;
+    state.planKcal = result.plan;
+
+    calcKcalEl.textContent = state.calcKcal;
+    planKcalEl.textContent = state.planKcal;
+
+    showStep(3);
+
+    trackEvent('imt_step3_result', {
+      calc_kcal: state.calcKcal,
+      plan_kcal: state.planKcal,
+      goal: state.goal
+    });
+  }
+
+  function validateAllFields() {
+    var isValid = true;
+
+    if (!state.sex) {
+      showError('sex', 'Выберите пол');
+      sexGroup.classList.add('imt-radio-group--error');
+      isValid = false;
+    } else {
+      sexGroup.classList.remove('imt-radio-group--error');
+    }
+
+    var heightInput = document.getElementById('imt-height');
+    if (!validateField(heightInput)) {
+      isValid = false;
+    }
+
+    var weightInput = document.getElementById('imt-weight');
+    if (!validateField(weightInput)) {
+      isValid = false;
+    }
+
+    if (!state.activity) {
+      showError('activity', 'Выберите уровень активности');
+      activityDropdown.classList.add('imt-dropdown--error');
+      isValid = false;
+    } else {
+      activityDropdown.classList.remove('imt-dropdown--error');
+    }
+
+    return isValid;
+  }
+
+  function validateField(input) {
+    var name = input.name;
+    var value = input.value;
+    var numValue = parseInt(value, 10);
+
+    if (!value || value.trim() === '') {
+      showError(name, 'Заполните это поле');
+      input.classList.add('imt-input--error');
+      return false;
+    }
+
+    if (isNaN(numValue)) {
+      showError(name, 'Введите число');
+      input.classList.add('imt-input--error');
+      return false;
+    }
+
+    if (!Number.isInteger(parseFloat(value))) {
+      showError(name, 'Введите целое число');
+      input.classList.add('imt-input--error');
+      return false;
+    }
+
+    if (VALIDATION[name]) {
+      var min = VALIDATION[name].min;
+      var max = VALIDATION[name].max;
+
+      if (numValue < min || numValue > max) {
+        var fieldName = name === 'height' ? 'рост' : 'вес';
+        showError(name, 'Введите корректный ' + fieldName + ' (' + min + '–' + max + ')');
+        input.classList.add('imt-input--error');
+        return false;
+      }
+    }
+
+    clearFieldError(input);
+    return true;
+  }
+
+  function showError(fieldName, message) {
+    var errorEl = modal.querySelector('[data-error="' + fieldName + '"]');
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.add('imt-form__error--visible');
+    }
+  }
+
+  function clearFieldError(input) {
+    input.classList.remove('imt-input--error');
+    var errorEl = modal.querySelector('[data-error="' + input.name + '"]');
+    if (errorEl) {
+      errorEl.classList.remove('imt-form__error--visible');
+    }
+  }
+
+  function clearRadioGroupError(fieldName) {
+    var errorEl = modal.querySelector('[data-error="' + fieldName + '"]');
+    if (errorEl) {
+      errorEl.classList.remove('imt-form__error--visible');
+    }
+
+    if (fieldName === 'sex' && sexGroup) {
+      sexGroup.classList.remove('imt-radio-group--error');
+    }
+  }
+
+  function clearAllErrors() {
+    var errors = modal.querySelectorAll('.imt-form__error');
+    errors.forEach(function(el) {
+      el.classList.remove('imt-form__error--visible');
+    });
+
+    var inputs = modal.querySelectorAll('.imt-input');
+    inputs.forEach(function(input) {
+      input.classList.remove('imt-input--error');
+    });
+
+    if (sexGroup) sexGroup.classList.remove('imt-radio-group--error');
+    if (activityDropdown) activityDropdown.classList.remove('imt-dropdown--error');
+  }
+
+  function getBMR(sex, weight, height) {
+    if (sex === 'male') {
+      return 10 * weight + 6.25 * height - 145;
+    }
+    return 10 * weight + 6.25 * height - 311;
+  }
+
+  function getNearestPlan(target) {
+    if (target <= PLANS[0]) return PLANS[0];
+    if (target >= PLANS[PLANS.length - 1]) return PLANS[PLANS.length - 1];
+
+    var best = PLANS[0];
+    var bestDiff = Math.abs(target - best);
+
+    for (var i = 1; i < PLANS.length; i++) {
+      var diff = Math.abs(target - PLANS[i]);
+      if (diff < bestDiff || (diff === bestDiff && PLANS[i] < best)) {
+        best = PLANS[i];
+        bestDiff = diff;
+      }
+    }
+
+    return best;
+  }
+
+  function calculatePlan(data) {
+    var bmr = getBMR(data.sex, data.weight, data.height);
+    var activityFactor = ACTIVITY_MAP[data.activity];
+    var goalFactor = GOAL_MAP[data.goal];
+
+    var target = Math.round(bmr * activityFactor * goalFactor);
+    var plan = getNearestPlan(target);
+
+    return {
+      target: target,
+      plan: plan
+    };
+  }
+
+  function trackEvent(eventName, params) {
+    params = params || {};
+
+    console.log('IMT Event:', eventName, params);
+
+    if (typeof ym !== 'undefined') {
+      try {
+        ym(YM_COUNTER_ID, 'reachGoal', eventName, params);
+      } catch (e) {
+        console.warn('YM tracking error:', e);
+      }
+    }
+  }
+
+  window.openIMTCalculator = openIMTCalculator;
+  window.closeIMTCalculator = closeIMTCalculator;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>

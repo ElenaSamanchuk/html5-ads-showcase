@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML Ads Showcase | Elena Samanchuk</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050811;
+        --bg-soft: #0b1020;
+        --card: #121a31;
+        --line: #2b3762;
+        --text: #e9f0ff;
+        --muted: #9baed7;
+        --accent: #51f5a9;
+        --accent-2: #8f7bff;
+        --shadow: 0 16px 42px rgba(5, 8, 17, 0.58);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(900px 500px at 7% 2%, rgba(81, 245, 169, 0.16), transparent 60%),
+          radial-gradient(1000px 560px at 90% 4%, rgba(143, 123, 255, 0.18), transparent 55%),
+          linear-gradient(180deg, var(--bg) 0%, #081225 100%);
+      }
+
+      .container {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      header {
+        padding: 42px 0 22px;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        margin-bottom: 16px;
+        padding: 8px 14px;
+        border: 1px solid rgba(81, 245, 169, 0.42);
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        color: #d7ffe8;
+        background: rgba(81, 245, 169, 0.08);
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: clamp(28px, 6vw, 56px);
+        line-height: 1.02;
+        letter-spacing: -0.03em;
+        max-width: 940px;
+      }
+
+      .lead {
+        margin: 0;
+        max-width: 860px;
+        color: var(--muted);
+        font-size: clamp(16px, 2.3vw, 20px);
+        line-height: 1.5;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 16px;
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 30px;
+        letter-spacing: -0.02em;
+      }
+
+      .stat span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .toolbar {
+        position: sticky;
+        top: 10px;
+        z-index: 8;
+        margin: 26px 0 22px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        backdrop-filter: blur(14px);
+        background: rgba(8, 13, 28, 0.88);
+        display: grid;
+        grid-template-columns: 1.2fr repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .toolbar input,
+      .toolbar select {
+        width: 100%;
+        border: 1px solid #35467d;
+        background: #0c1630;
+        color: var(--text);
+        border-radius: 10px;
+        height: 42px;
+        padding: 0 12px;
+        font-size: 14px;
+      }
+
+      .toolbar input::placeholder {
+        color: #7f92be;
+      }
+
+      .results {
+        color: var(--muted);
+        margin-bottom: 14px;
+        font-size: 14px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        padding-bottom: 44px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .card-head {
+        padding: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .meta {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+
+      .tag {
+        font-size: 12px;
+        color: #d8e3ff;
+        background: #243258;
+        border-radius: 999px;
+        padding: 4px 10px;
+      }
+
+      .preview {
+        height: 306px;
+        display: grid;
+        place-items: center;
+        padding: 14px;
+        background:
+          linear-gradient(135deg, rgba(81, 245, 169, 0.08), rgba(143, 123, 255, 0.07)),
+          #0b1227;
+      }
+
+      .frame-wrap {
+        width: 258px;
+        height: 270px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #02050d;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      iframe {
+        border: 0;
+        transform-origin: top left;
+        display: block;
+      }
+
+      .card-foot {
+        padding: 13px 14px 15px;
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        flex: 1;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid #35579f;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #dfebff;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 140ms ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        border-color: #5f88df;
+      }
+
+      .btn.primary {
+        background: linear-gradient(90deg, #36d891, #5a7bff);
+        border-color: transparent;
+        color: #081123;
+      }
+
+      .empty {
+        display: none;
+        margin: 30px 0 36px;
+        border: 1px dashed #445587;
+        border-radius: 14px;
+        padding: 28px;
+        color: #a9bce6;
+        text-align: center;
+      }
+
+      footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        padding: 20px 0 34px;
+        color: #7c90bf;
+        font-size: 13px;
+      }
+
+      @media (max-width: 920px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .toolbar {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="container">
+      <span class="eyebrow">HTML5 Ads Showcase</span>
+      <h1>Создаю конверсионные рекламные баннеры кодом: быстро, точно, масштабируемо</h1>
+      <p class="lead">
+        Это витрина моих готовых HTML5 креативов для Яндекса и VK. Каждый баннер собран вручную, адаптирован под размер и
+        платформу, а визуальные правки внесены на уровне пиксель-перфект.
+      </p>
+      <section class="stats">
+        <div class="stat"><strong id="allCount">0</strong><span>всего баннеров в портфолио</span></div>
+        <div class="stat"><strong id="sizeCount">0</strong><span>уникальных форматов</span></div>
+        <div class="stat"><strong id="platformCount">0</strong><span>платформ и направлений</span></div>
+      </section>
+    </header>
+
+    <main class="container">
+      <section class="toolbar" aria-label="Фильтры витрины">
+        <input id="searchInput" type="search" placeholder="Поиск: размер, заголовок, платформа..." />
+        <select id="platformSelect">
+          <option value="all">Все платформы</option>
+        </select>
+        <select id="sizeSelect">
+          <option value="all">Все размеры</option>
+        </select>
+        <select id="headlineSelect">
+          <option value="all">Все сообщения</option>
+        </select>
+      </section>
+      <div class="results" id="resultsText"></div>
+      <section class="grid" id="grid"></section>
+      <div class="empty" id="emptyState">По заданным фильтрам ничего не найдено. Попробуйте сбросить фильтры.</div>
+    </main>
+
+    <footer class="container">
+      Портфолио-проект HTML5 баннеров. Оптимально для публикации на GitHub Pages (`gh-pages`) и отправки клиентам как live-demo.
+    </footer>
+
+    <script>
+      const bannerFiles = [
+        "index_240x400_f_podtyani_vk.html",
+        "index_240x400_f_pridi_vk.html",
+        "index_240x400_f_siluet_vk.html",
+        "index_240x400_f_soberi_vk.html",
+        "index_240x400_kubiki.html",
+        "index_240x400_relief.html",
+        "index_240x400_siluet.html",
+        "index_300x250_f_forma_vk.html",
+        "index_300x250_f_forma_yandex.html",
+        "index_300x250_f_podtyani_vk.html",
+        "index_300x250_f_podtyani_yandex.html",
+        "index_300x250_f_pridi_vk.html",
+        "index_300x250_f_pridi_yandex.html",
+        "index_300x250_f_siluet_vk.html",
+        "index_300x250_f_siluet_yandex.html",
+        "index_300x250_f_soberi_vk.html",
+        "index_300x250_f_soberi_yandex.html",
+        "index_300x300_f_podtyani_yandex.html",
+        "index_300x300_f_pridi_yandex.html",
+        "index_300x300_f_siluet_yandex.html",
+        "index_300x300_f_soberi_yandex.html",
+        "index_300x300_kubiki.html",
+        "index_300x300_relief.html",
+        "index_300x300_siluet.html",
+        "index_300x500_f_podtyani_yandex.html",
+        "index_300x500_f_pridi_yandex.html",
+        "index_300x500_f_siluet_yandex.html",
+        "index_300x500_f_soberi_yandex.html",
+        "index_300x500_kubiki.html",
+        "index_300x500_relief.html",
+        "index_300x500_siluet.html",
+        "index_300x600_f_podtyani_vk.html",
+        "index_300x600_f_pridi_vk.html",
+        "index_300x600_f_siluet_vk.html",
+        "index_300x600_f_soberi_vk.html",
+        "index_300x600_kubiki.html",
+        "index_300x600_relief.html",
+        "index_300x600_siluet.html",
+        "index_320x480_f_podtyani_yandex.html",
+        "index_320x480_f_pridi_yandex.html",
+        "index_320x480_f_siluet_yandex.html",
+        "index_320x480_f_soberi_yandex.html",
+        "index_320x480_kubiki.html",
+        "index_320x480_relief.html",
+        "index_320x480_siluet.html",
+        "index_336x280_f_podtyani_yandex.html",
+        "index_336x280_f_pridi_yandex.html",
+        "index_336x280_f_siluet_yandex.html",
+        "index_336x280_f_soberi_yandex.html",
+        "index_336x280_kubiki.html",
+        "index_336x280_relief.html",
+        "index_336x280_siluet.html",
+        "index_relief.html",
+        "index_siluet.html"
+      ];
+
+      const aliases = {
+        f: "женский сегмент",
+        vk: "VK",
+        yandex: "Яндекс"
+      };
+
+      const parseMeta = (file) => {
+        const stem = file.replace(".html", "");
+        const parts = stem.split("_");
+        const hasDimensions = /^\\d+x\\d+$/.test(parts[1] || "");
+        const size = hasDimensions ? parts[1] : "free";
+        const segment = hasDimensions ? parts[2] || "general" : "general";
+        const headline = hasDimensions ? parts[3] || "creative" : parts[1] || "creative";
+        const platform = hasDimensions ? parts[4] || "portfolio" : "portfolio";
+        const [w, h] = size === "free" ? [300, 250] : size.split("x").map(Number);
+        return { file, size, segment, headline, platform, width: w, height: h };
+      };
+
+      const prettify = (value) => aliases[value] || value;
+      const records = bannerFiles.map(parseMeta);
+
+      const allCount = document.getElementById("allCount");
+      const sizeCount = document.getElementById("sizeCount");
+      const platformCount = document.getElementById("platformCount");
+      const searchInput = document.getElementById("searchInput");
+      const platformSelect = document.getElementById("platformSelect");
+      const sizeSelect = document.getElementById("sizeSelect");
+      const headlineSelect = document.getElementById("headlineSelect");
+      const grid = document.getElementById("grid");
+      const resultsText = document.getElementById("resultsText");
+      const emptyState = document.getElementById("emptyState");
+
+      allCount.textContent = String(records.length);
+      sizeCount.textContent = String(new Set(records.map((item) => item.size)).size);
+      platformCount.textContent = String(new Set(records.map((item) => item.platform)).size);
+
+      const fillSelect = (el, values) => {
+        values.forEach((value) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = prettify(value);
+          el.appendChild(option);
+        });
+      };
+
+      fillSelect(platformSelect, [...new Set(records.map((x) => x.platform))].sort());
+      fillSelect(sizeSelect, [...new Set(records.map((x) => x.size))].sort((a, b) => a.localeCompare(b)));
+      fillSelect(headlineSelect, [...new Set(records.map((x) => x.headline))].sort());
+
+      const buildCard = (item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const scale = Math.min(258 / item.width, 270 / item.height, 1);
+        const title = `${prettify(item.headline)} • ${item.size}`;
+        card.innerHTML = `
+          <div class="card-head">
+            <p class="title">${title}</p>
+            <div class="meta">
+              <span class="tag">${prettify(item.platform)}</span>
+              <span class="tag">${prettify(item.segment)}</span>
+              <span class="tag">${item.size}</span>
+            </div>
+          </div>
+          <div class="preview">
+            <div class="frame-wrap">
+              <iframe
+                loading="lazy"
+                src="${item.file}"
+                title="${title}"
+                width="${item.width}"
+                height="${item.height}"
+                style="transform: scale(${scale}); width:${item.width}px; height:${item.height}px;"
+              ></iframe>
+            </div>
+          </div>
+          <div class="card-foot">
+            <a class="btn" href="${item.file}" target="_blank" rel="noopener">Открыть HTML</a>
+            <a class="btn primary" href="${item.file}" download>Скачать</a>
+          </div>
+        `;
+        return card;
+      };
+
+      const applyFilters = () => {
+        const q = searchInput.value.trim().toLowerCase();
+        const platform = platformSelect.value;
+        const size = sizeSelect.value;
+        const headline = headlineSelect.value;
+
+        const filtered = records.filter((item) => {
+          const byPlatform = platform === "all" || item.platform === platform;
+          const bySize = size === "all" || item.size === size;
+          const byHeadline = headline === "all" || item.headline === headline;
+          const bySearch =
+            q.length === 0 ||
+            `${item.file} ${item.platform} ${item.size} ${item.headline} ${item.segment}`.toLowerCase().includes(q);
+          return byPlatform && bySize && byHeadline && bySearch;
+        });
+
+        grid.innerHTML = "";
+        filtered.forEach((item) => grid.appendChild(buildCard(item)));
+        resultsText.textContent = `Показано ${filtered.length} из ${records.length} баннеров`;
+        emptyState.style.display = filtered.length ? "none" : "block";
+      };
+
+      [searchInput, platformSelect, sizeSelect, headlineSelect].forEach((el) => el.addEventListener("input", applyFilters));
+      applyFilters();
+    </script>
+  </body>
+</html>

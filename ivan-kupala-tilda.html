@@ -1,0 +1,373 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+<div id="ivan-kupala-root">
+  <main class="ivan-kupala-main">
+    <section class="ivan-kupala-text">Перед тобой шесть карточек. Пять из них — предсказания и полезные советы, а шестая — <br><span class="ivan-kupala-yellow">папоротник удачи</span><br><br>У тебя всего три попытки, чтобы найти его!</section>
+    <button type="button" class="ivan-kupala-btn">Начать игру</button>
+    <section class="ivan-kupala-game"></section>
+    <section class="ivan-kupala-message">Можно выбрать только 3 карты</section>
+  </main>
+</div>
+
+<style>
+#ivan-kupala-root {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #502781;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Montserrat', sans-serif;
+}
+
+#ivan-kupala-root *,
+#ivan-kupala-root *::before,
+#ivan-kupala-root *::after {
+  box-sizing: border-box;
+}
+
+#ivan-kupala-root .ivan-kupala-main {
+  position: relative;
+  width: 90%;
+  height: 90%;
+  max-height: 100%;
+  border-radius: 2vw;
+  overflow: hidden;
+  background-color: #6C48B2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: 1vw;
+}
+
+#ivan-kupala-root .ivan-kupala-text {
+  font-weight: 500;
+  font-size: 1vw;
+  text-align: center;
+  color: #fff;
+}
+
+#ivan-kupala-root .ivan-kupala-yellow {
+  font-weight: 900;
+  font-size: 1.2vw;
+  color: #FEDA00;
+}
+
+#ivan-kupala-root .ivan-kupala-message {
+  font-weight: 500;
+  font-size: 1vw;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  position: fixed;
+  top: 1vw;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, .8);
+  padding: 1vw 2vw;
+  border-radius: 1vw;
+  z-index: 10050;
+  display: none;
+}
+
+#ivan-kupala-root .ivan-kupala-btn {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1vw;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 1vw 3vw;
+  background-color: #FF1A6C;
+  border: none;
+  border-radius: .5vw;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 1vw rgba(0, 0, 0, .2);
+}
+
+#ivan-kupala-root .ivan-kupala-btn:hover {
+  transform: translateY(-3px);
+}
+
+#ivan-kupala-root .ivan-kupala-btn:active {
+  transform: translateY(1px);
+}
+
+#ivan-kupala-root .ivan-kupala-game {
+  display: grid;
+  grid-template-columns: repeat(3, 33%);
+  grid-template-rows: repeat(2, 50%);
+  gap: 1vw;
+  perspective: 50vw;
+  justify-content: center;
+  align-content: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 42vw;
+}
+
+#ivan-kupala-root .ivan-kupala-card {
+  width: 10vw;
+  height: 26vh;
+  position: relative;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  user-select: none;
+  animation: ivanKupalaDeal 0.8s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  opacity: 0;
+  justify-self: center;
+}
+
+#ivan-kupala-root .ivan-kupala-card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 1vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 0 1vw rgba(0, 0, 0, .3);
+  transition: all .6s ease;
+}
+
+#ivan-kupala-root .ivan-kupala-card-front {
+  transform: rotateY(180deg);
+}
+
+#ivan-kupala-root .ivan-kupala-card-back {
+  background-image: url('https://elenasamanchuk.github.io/IvanKupala/img/cover.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+@keyframes ivanKupalaDeal {
+  0% { transform: translateY(-500px) rotateY(180deg) rotateZ(30deg); opacity: 0; }
+  100% { transform: translateY(0) rotateY(0) rotateZ(0); opacity: 1; }
+}
+
+#ivan-kupala-root .ivan-kupala-card:nth-child(1) { animation-delay: .1s; }
+#ivan-kupala-root .ivan-kupala-card:nth-child(2) { animation-delay: .2s; }
+#ivan-kupala-root .ivan-kupala-card:nth-child(3) { animation-delay: .3s; }
+#ivan-kupala-root .ivan-kupala-card:nth-child(4) { animation-delay: .4s; }
+#ivan-kupala-root .ivan-kupala-card:nth-child(5) { animation-delay: .5s; }
+#ivan-kupala-root .ivan-kupala-card:nth-child(6) { animation-delay: .6s; }
+
+#ivan-kupala-root .ivan-kupala-card.ivan-kupala-flipped .ivan-kupala-card-front { transform: rotateY(0deg); }
+#ivan-kupala-root .ivan-kupala-card.ivan-kupala-flipped .ivan-kupala-card-back { transform: rotateY(180deg); }
+
+#ivan-kupala-root .ivan-kupala-card.ivan-kupala-zoomed {
+  scale: 2;
+  z-index: 10040;
+  position: absolute;
+  left: 35%;
+  top: 27%;
+  transform: translate(50%, 50%);
+  transition: all .4s ease;
+}
+
+#ivan-kupala-root .ivan-kupala-card-img {
+  box-shadow: 0 0 0 rgba(0, 0, 0, .3);
+  border-radius: 1vw;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 960px) {
+  #ivan-kupala-root .ivan-kupala-text {
+    font-size: 1.5vw;
+  }
+  #ivan-kupala-root .ivan-kupala-yellow {
+    font-size: 2vw;
+  }
+  #ivan-kupala-root .ivan-kupala-card {
+    width: 20vw;
+    height: 26vh;
+  }
+  #ivan-kupala-root .ivan-kupala-game {
+    max-width: 68vw;
+  }
+  #ivan-kupala-root .ivan-kupala-btn {
+    padding: 2vw 6vw;
+    font-size: 2vw;
+  }
+}
+
+@media (max-width: 480px) {
+  #ivan-kupala-root .ivan-kupala-main {
+    padding: 4vw;
+  }
+  #ivan-kupala-root .ivan-kupala-game {
+    grid-template-columns: repeat(2, 50%);
+    grid-template-rows: repeat(3, 33%);
+    max-width: 90vw;
+  }
+  #ivan-kupala-root .ivan-kupala-text {
+    font-size: 4vw;
+  }
+  #ivan-kupala-root .ivan-kupala-yellow {
+    font-size: 5vw;
+  }
+  #ivan-kupala-root .ivan-kupala-card {
+    width: 25vw;
+    height: 17vh;
+  }
+  #ivan-kupala-root .ivan-kupala-btn {
+    padding: 5vw 15vw;
+    font-size: 4vw;
+  }
+  #ivan-kupala-root .ivan-kupala-message {
+    font-size: 3vw;
+    top: 5vw;
+    padding: 2vw 5vw;
+    border-radius: 1vw;
+  }
+  #ivan-kupala-root .ivan-kupala-card.ivan-kupala-zoomed {
+    scale: 3;
+    left: 25%;
+    top: 30%;
+  }
+}
+</style>
+
+<script>
+(function () {
+  var BASE = 'https://elenasamanchuk.github.io/IvanKupala';
+  var root = document.getElementById('ivan-kupala-root');
+  if (!root) return;
+
+  var game = root.querySelector('.ivan-kupala-game');
+  var message = root.querySelector('.ivan-kupala-message');
+  var button = root.querySelector('.ivan-kupala-btn');
+
+  var cardImages = [
+    BASE + '/img/1.png',
+    BASE + '/img/2.png',
+    BASE + '/img/3.png',
+    BASE + '/img/4.png',
+    BASE + '/img/5.png',
+    BASE + '/img/6.png'
+  ];
+
+  var MAX_SELECTED = 3;
+  var selectedCards = [];
+  var canFlip = false;
+  var gameStarted = false;
+  var zoomed = false;
+
+  var dealSound = new Audio(BASE + '/sounds/dealSound.wav');
+  var flipSound = new Audio(BASE + '/sounds/dealSound.wav');
+  var zoomSound = new Audio(BASE + '/sounds/dealSound.wav');
+  dealSound.volume = 0.5;
+  flipSound.volume = 0.7;
+  zoomSound.volume = 0.4;
+
+  function playSound(sound) {
+    try {
+      sound.currentTime = 0;
+      sound.play();
+    } catch (e) {}
+  }
+
+  button.addEventListener('click', function () {
+    if (!gameStarted) {
+      button.style.display = 'none';
+      gameStarted = true;
+      startGame();
+    }
+  });
+
+  function startGame() {
+    canFlip = true;
+    game.innerHTML = '';
+    selectedCards = [];
+    cardImages.forEach(function (item, index) {
+      setTimeout(function () {
+        createCard(item, index);
+        setTimeout(function () { playSound(dealSound); }, index * 60);
+      }, index * 200);
+    });
+  }
+
+  function createCard(item, index) {
+    var card = document.createElement('div');
+    card.className = 'ivan-kupala-card';
+    card.style.animationDelay = index * 0.1 + 's';
+
+    var front = document.createElement('div');
+    front.className = 'ivan-kupala-card-face ivan-kupala-card-front';
+    var img = document.createElement('img');
+    img.src = item;
+    img.className = 'ivan-kupala-card-img';
+    img.alt = 'Карта ' + (index + 1);
+    front.appendChild(img);
+
+    var back = document.createElement('div');
+    back.className = 'ivan-kupala-card-face ivan-kupala-card-back';
+
+    card.appendChild(front);
+    card.appendChild(back);
+    game.appendChild(card);
+
+    card.addEventListener('click', function () {
+      if (!canFlip || !gameStarted) return;
+      if (card.classList.contains('ivan-kupala-flipped')) {
+        toggleZoom(card);
+        return;
+      }
+      if (selectedCards.length >= MAX_SELECTED) {
+        showMessage();
+        return;
+      }
+      canFlip = false;
+      card.classList.add('ivan-kupala-flipped');
+      selectedCards.push(card);
+      playSound(flipSound);
+      setTimeout(function () {
+        canFlip = true;
+      }, 600);
+      if (selectedCards.length === MAX_SELECTED) {
+        setTimeout(function () {
+          selectedCards.forEach(function (c) {
+            c.classList.add('ivan-kupala-locked');
+          });
+        }, 300);
+      }
+    });
+  }
+
+  function toggleZoom(card) {
+    if (card.classList.contains('ivan-kupala-zoomed')) {
+      card.classList.remove('ivan-kupala-zoomed');
+      zoomed = false;
+    } else {
+      if (!zoomed) {
+        card.classList.add('ivan-kupala-zoomed');
+        playSound(zoomSound);
+        zoomed = true;
+      }
+    }
+  }
+
+  function showMessage() {
+    message.style.display = 'block';
+    setTimeout(function () {
+      message.style.display = 'none';
+    }, 2000);
+  }
+})();
+</script>

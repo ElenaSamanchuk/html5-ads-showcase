@@ -1,2 +1,5 @@
 *.zip
 __pycache__/
+playlist/
+qummy-wheel-single-page/
+source-qummy/
